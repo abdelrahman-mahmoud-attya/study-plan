@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>خطة المذاكرة</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{line-height:1.6;-webkit-font-smoothing:antialiased}
+    button,input{font:inherit}
+
+    :root {
+      --bg: #0f0f2d;
+      --card: #1b1b3a;
+      --text: #f1f5f9;
+      --muted: #a1accb;
+      --accent: #3b82f6;  
+      --accent-2: #10b981; 
+      --accent-3: #a855f7; 
+    }
+    body {
+      font-family: 'Tajawal', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial;
+      background: linear-gradient(180deg, #0a0a2a 0%, var(--bg) 100%);
+      color: var(--text);
+      direction: rtl;
+    }
+    .container{max-width:900px;margin:auto;padding:24px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:16px}
+    h1{font-size:26px}
+    .badge{background:var(--accent-3);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px;margin-bottom:18px;
+      box-shadow:0 4px 14px rgba(0,0,0,.3)}
+
+    .tools{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px}
+    .tool{flex:1 1 300px;background:var(--card);padding:14px 16px;border-radius:12px}
+    .flex{display:flex;align-items:center;gap:10px}
+    .mono{font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
+
+    /* Schedule vertical */
+    .schedule{display:flex;flex-direction:column;gap:14px}
+    .row{padding:12px;border-radius:10px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+    .slot{color:var(--accent-2);font-weight:700}
+    .title{display:flex;gap:8px;align-items:center}
+    .row.done .title span{text-decoration:line-through;opacity:.6}
+    .alarm-btn{align-self:flex-start;background:var(--accent);color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    .alarm-btn.active{background:var(--accent-2)}
+
+    /* Progress bar */
+    .progress-wrap{margin-top:10px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden}
+    .progress-bar{height:8px;background:var(--accent-3);width:0%}
+
+    /* Notification */
+    #notif{position:fixed;top:20px;left:20px;background:var(--accent-2);color:#fff;padding:12px 16px;border-radius:10px;display:none;z-index:1000}
+
+    ul{margin:0;padding:0 20px}
+    li{margin:6px 0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>خطة المذاكرة</h1>
+      <span class="badge">اليومي: ٦ ساعات • البداية: ١٠:٣٠ ص</span>
+    </header>
+
+    <div class="tools">
+      <div class="tool"><div class="flex"><strong>الساعة الآن:</strong><span id="liveClock" class="mono">--:--:--</span></div></div>
+      <div class="tool"><div class="flex"><strong>المؤقت:</strong>
+        <span id="swDisplay" class="mono">00:00:00.0</span>
+        <button id="swStart" class="alarm-btn">ابدأ</button>
+        <button id="swPause" class="alarm-btn">إيقاف مؤقت</button>
+        <button id="swReset" class="alarm-btn">إعادة</button>
+      </div></div>
+    </div>
+
+
+    <section class="card">
+      <h2>الجدول اليومي</h2>
+      <div id="schedule" class="schedule">
+        <div class="row" data-id="s1" data-time="10:30">
+          <div class="slot">10:30–12:00</div>
+          <div class="title"><input type="checkbox"><span>مفاهيم + تمارين سريعة</span></div>
+          <button class="alarm-btn">تعيين منبه</button>
+        </div>
+        <div class="row" data-id="s2" data-time="12:00">
+          <div class="slot">12:00–12:15</div>
+          <div class="title"><input type="checkbox"><span>استراحة</span></div>
+          <button class="alarm-btn">تعيين منبه</button>
+        </div>
+        <div class="row" data-id="s3" data-time="12:15">
+          <div class="slot">12:15–01:45</div>
+          <div class="title"><input type="checkbox"><span>تدريب عملي موجه</span></div>
+          <button class="alarm-btn">تعيين منبه</button>
+        </div>
+        <div class="row" data-id="s4" data-time="01:45">
+          <div class="slot">01:45–02:30</div>
+          <div class="title"><input type="checkbox"><span>استراحة</span></div>
+          <button class="alarm-btn">تعيين منبه</button>
+        </div>
+        <div class="row" data-id="s5" data-time="02:30">
+          <div class="slot">02:30–04:30</div>
+          <div class="title"><input type="checkbox"><span>مشروع اليوم + مراجعة</span></div>
+          <button class="alarm-btn">تعيين منبه</button>
+        </div>
+      </div>
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+    </section>
+
+  
+    <section class="card">
+      <h2>الخطة الأسبوعية</h2>
+      <ul>
+        <li><strong>اليوم ١:</strong> مراجعة أساسيات الـ HTML + بناء صفحة بسيطة</li>
+        <li><strong>اليوم ٢:</strong> CSS Box Model + تنسيقات أساسية</li>
+        <li><strong>اليوم ٣:</strong> Flexbox + إنشاء Navbar وكروت</li>
+        <li><strong>اليوم ٤:</strong> CSS Grid + تصميم مدونة صغيرة</li>
+        <li><strong>اليوم ٥:</strong> الانتقالات + الحركات + متغيرات CSS</li>
+        <li><strong>اليوم ٦:</strong> مكوّنات قابلة لإعادة الاستخدام (Buttons, Cards, Forms)</li>
+        <li><strong>اليوم ٧:</strong> مراجعة شاملة + نشر على Netlify/Vercel</li>
+      </ul>
+    </section>
+  </div>
+
+  <div id="notif"></div>
+
+  <script>
+  (function(){
+    const pad=n=>String(n).padStart(2,'0');
+
+
+    const clock=document.getElementById('liveClock');
+    function updateClock(){
+      const d=new Date();
+      let h=d.getHours(), m=d.getMinutes(), s=d.getSeconds();
+      const ampm=h>=12?'م':'ص';
+      h=h%12; if(h===0) h=12;
+      clock.textContent=`${pad(h)}:${pad(m)}:${pad(s)} ${ampm}`;
+    }
+    setInterval(updateClock,1000);updateClock();
+
+
+    const swDisp=document.getElementById('swDisplay');
+    let running=false,start=0,elapsed=0,timer=null;
+    function render(){const t=elapsed;const ms=Math.floor((t%1000)/100);const sec=Math.floor(t/1000)%60;const min=Math.floor(t/60000)%60;const hr=Math.floor(t/3600000);swDisp.textContent=`${pad(hr)}:${pad(min)}:${pad(sec)}.${ms}`;}
+    document.getElementById('swStart').onclick=()=>{if(running)return;running=true;start=Date.now()-elapsed;timer=setInterval(()=>{elapsed=Date.now()-start;render()},100)};
+    document.getElementById('swPause').onclick=()=>{if(!running)return;running=false;clearInterval(timer);render()};
+    document.getElementById('swReset').onclick=()=>{running=false;clearInterval(timer);elapsed=0;render()};
+    render();
+
+
+    const schedule=document.getElementById('schedule');
+    const progress=document.getElementById('progressBar');
+    function updateProgress(){const rows=schedule.querySelectorAll('.row');let done=0;rows.forEach(r=>{if(r.classList.contains('done')) done++});progress.style.width=`${done/rows.length*100}%`;}
+    schedule.addEventListener('change',e=>{if(e.target.type==='checkbox'){const row=e.target.closest('.row');row.classList.toggle('done',e.target.checked);updateProgress();}});
+
+    const notif=document.getElementById('notif');
+    function showNotif(msg){notif.textContent=msg;notif.style.display='block';setTimeout(()=>notif.style.display='none',3000)}
+
+    const alarms={};
+    function nextTime(hhmm){const [h,m]=hhmm.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<=new Date()) d.setDate(d.getDate()+1);return d.getTime();}
+    schedule.querySelectorAll('.row').forEach(row=>{
+      const btn=row.querySelector('.alarm-btn');
+      btn.onclick=()=>{const id=row.dataset.id,time=row.dataset.time;
+        if(alarms[id]){delete alarms[id];btn.textContent='تعيين منبه';btn.classList.remove('active')}
+        else{alarms[id]=nextTime(time);btn.textContent='منبه مضبوط';btn.classList.add('active')}
+      };
+    });
+    setInterval(()=>{const now=Date.now();for(const[id,ts]of Object.entries(alarms)){if(now>=ts){const row=schedule.querySelector(`.row[data-id="${id}"]`);showNotif("حان وقت: "+row.querySelector('span').textContent);delete alarms[id];row.querySelector('.alarm-btn').textContent='تعيين منبه';row.querySelector('.alarm-btn').classList.remove('active')}}},1000);
+  })();
+  </script>
+</body>
+</html>
